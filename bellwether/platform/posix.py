@@ -18,6 +18,11 @@ def lock(path: Path):
     return handle
 
 
+def socket_name(folder: Path, program: str) -> str:
+    """The name of the control socket of the widget for Qt: a socket file in `folder`, beside the lock files."""
+    return str(Path(folder) / f"{program}.sock")
+
+
 def readable(descriptors: list[int], timeout: float) -> list[int]:
     """The open file numbers of `descriptors` (pipes) that have data or whose writer is gone, after at most `timeout`
     seconds of wait (empty: none). `select` works on pipes here."""

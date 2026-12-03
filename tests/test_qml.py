@@ -1587,14 +1587,30 @@ def test_a_screen_change_of_each_shell_is_in_its_order(tmp_path, name, wanted):
             assert [w for w in log if w.startswith("x ")] == [f"x {x}"], log  # one move
 
 
-def run_on_two_screens(tmp_path, module, *arguments):
+@pytest.mark.parametrize("name", [pytest.param("Layer", marks=needs_layershell), "Plain"])
+def test_at_the_start_the_window_gets_its_place_on_a_first_screen_that_is_not_at_the_origin_of_the_desktop(tmp_path, name):
+    """The first screen of Qt (the screen of a new window) is to the right of the other one, so the point (0, 0) of
+    the desktop is on the other screen. A window that keeps its place (0, 0) gets its layer surface there: Qt takes
+    the screen of a new surface from the place of the window. Seen on KDE with two monitors: the panel was on the
+    wrong monitor and a drag stopped at the size of the other one."""
+    (tmp_path / "state.json").write_text('{"x": 100, "y": 50, "screen": "FIRST"}', encoding="utf-8")
+    steps = run_on_two_screens(tmp_path, "tests.shell_order", name, str(tmp_path / "state.json"), screens=[
+        {"name": "FIRST", "x": 2560, "y": 360, "width": 1920, "height": 1080},
+        {"name": "OTHER", "x": 0, "y": 0, "width": 2560, "height": 1440}])
+    start = steps["start"]
+    assert start["place"] == ["FIRST", 100, 50] and start["qtScreen"] == "FIRST" and start["window"] == [2660, 410]
+
+
+TWO_SCREENS = [{"name": "LEFT", "x": 0, "y": 0, "width": 1920, "height": 1080},
+               {"name": "RIGHT", "x": 1920, "y": 0, "width": 1280, "height": 720}]
+
+
+def run_on_two_screens(tmp_path, module, *arguments, screens=TWO_SCREENS):
     """Run `python -m <module> <arguments>` with two real off-screen screens: LEFT (1920 x 1080 at 0, 0) and RIGHT
-    (1280 x 720 at 1920, 0). Return its JSON lines by their "step"."""
+    (1280 x 720 at 1920, 0), or the screens of `screens`. Return its JSON lines by their "step"."""
     config = tmp_path / "screens.json"
     config.write_text(json.dumps({"screens": [
-        {"name": "LEFT", "x": 0, "y": 0, "width": 1920, "height": 1080, "logicalDpi": 96, "logicalBaseDpi": 96, "dpr": 1},
-        {"name": "RIGHT", "x": 1920, "y": 0, "width": 1280, "height": 720, "logicalDpi": 96, "logicalBaseDpi": 96, "dpr": 1},
-    ]}), encoding="utf-8")
+        {**screen, "logicalDpi": 96, "logicalBaseDpi": 96, "dpr": 1} for screen in screens]}), encoding="utf-8")
     # The arguments of a Qt platform are split at each ":", so a path with a drive letter ("C:\\…") breaks the
     # option on Windows (the process ended with 0xC0000409 on the runner). The file is named relative to the folder
     # of the process, and the checkout is found through PYTHONPATH.

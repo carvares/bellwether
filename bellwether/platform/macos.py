@@ -13,7 +13,7 @@ from pathlib import Path
 
 from ..layouts import UI_PATH
 from .host import MAX_FILES, MAX_WORDS, ProcessHost, PsutilHost, load_psutil  # noqa: F401  (the tests use them here)
-from .posix import lock, readable  # noqa: F401  (the single-instance lock: fcntl.flock; select on pipes)
+from .posix import lock, readable, socket_name  # noqa: F401  (the lock: fcntl.flock; select on pipes; the socket file)
 
 log = logging.getLogger("bellwether")
 

@@ -10,6 +10,7 @@ run on the runner only when Qt did not give a style, which it does.
 from __future__ import annotations
 
 import ctypes
+import hashlib
 import logging
 import os
 import subprocess
@@ -58,6 +59,12 @@ def runtime_dir() -> Path:
     """The folder of the lock files: %LOCALAPPDATA%\\bellwether, the same for every start (a start by the Herdr app
     and one from a terminal). The lock makes it when it is not there."""
     return _local() / PROGRAM
+
+
+def socket_name(folder: Path, program: str) -> str:
+    """The name of the control socket of the widget for Qt: a named pipe. A pipe has a name and no folder, and every
+    user of the machine sees the same names, so the name carries `folder` (of this user) as a short hash."""
+    return f"{program}-{hashlib.sha256(str(folder).encode()).hexdigest()[:16]}"
 
 
 # ----- the single-instance lock: msvcrt.locking -----

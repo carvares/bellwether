@@ -2,7 +2,7 @@
 
 The full description of how Bellwether works: each rule of the panel, the answer window, the options, the files and the known limits. The [README](../README.md) is the short version with pictures.
 
-Contents: [Use](#use) · [The model and session-time line](#the-model-and-session-time-line) · [Options](#options) · [Custom look](#custom-look) · [When the Herdr app window is closed](#when-the-herdr-app-window-is-closed) · [How the widget opens the app window](#how-the-widget-opens-the-app-window) · [How the data stays fresh](#how-the-data-stays-fresh) · [Answer a blocked agent](#answer-a-blocked-agent) · [Files](#files) · [Limits](#limits) · [The window shell](#the-window-shell) · [Other systems](#other-systems) · [The Qt version rule](#the-qt-version-rule) · [Start with the Herdr app: the details](#start-with-the-herdr-app-the-details)
+Contents: [Use](#use) · [The model and session-time line](#the-model-and-session-time-line) · [Options](#options) · [Custom look](#custom-look) · [When the Herdr app window is closed](#when-the-herdr-app-window-is-closed) · [How the widget opens the app window](#how-the-widget-opens-the-app-window) · [How the data stays fresh](#how-the-data-stays-fresh) · [Answer a blocked agent](#answer-a-blocked-agent) · [Files](#files) · [Limits](#limits) · [The window shell](#the-window-shell) · [Other systems](#other-systems) · [The Qt version rule](#the-qt-version-rule) · [Start from the Herdr app: the details](#start-from-the-herdr-app-the-details)
 
 ## Use
 
@@ -375,13 +375,19 @@ To fix it, change the pin in `pyproject.toml` to the new minor version (for exam
 Then run `uv sync`.
 
 
-## Start with the Herdr app: the details
+## Start from the Herdr app: the details
 
-The folder `mod/` is a small Herdr app mod. It runs `scripts/start.sh` each time the app starts a copy of the mod.
-The documentation of the app says when that occurs: at the install, at the start of the app, in each window, after a change of layout, and after a save of a file of the mod.
-So after "Quit" from the tray, the widget can come back before the next start of the app.
-Repeated starts do no harm: only one widget runs at a time.
-The mod runs a program on your machine (`start.sh`). It does not use the network.
+The folder `mod/` is a small Herdr app mod. The app command `mod.open` opens it as an overlay.
+The mod runs `scripts/toggle.sh`, tells the result in a notification of the app, and closes its overlay. It draws nothing.
+The mod runs a program on your machine (`toggle.sh`). It does not use the network.
+
+What `toggle.sh` does:
+
+- It runs `python -m bellwether --stop`. The widget that runs listens on a local socket of the user (Linux: `$XDG_RUNTIME_DIR/bellwether.sock`; macOS: in the Caches folder; Windows: a named pipe). The command sends "quit", and the widget quits as with **Quit** of its tray menu. The command waits for the end of the widget.
+- Exit code 0: a widget was stopped. The script writes `stopped`.
+- Exit code 3: no widget runs. The script runs `start.sh` and writes `started`.
+- Exit code 4: a widget runs (it has the lock) and does not answer, for example a widget of a version before the socket. The script starts nothing and ends with exit code 1. Stop that widget with **Quit** of its tray icon.
+- Two fast presses of the key count as one: the second press closes the overlay of the first.
 
 Install it. Run this in the repository folder:
 
@@ -391,15 +397,29 @@ Install it. Run this in the repository folder:
 The link must stay a link: the mod finds the repository through it.
 Do not move the repository after this, or make the link again.
 
-What is known and not known about the mod:
+Then add a key to the section `"global"` of `~/.config/herdr-app/keys.json`:
+
+    "alt-shift-b": "mod.open:bellwether"
+
+You can also run the command without a key: `herdr-app do mod.open '{"name":"bellwether"}'`.
+
+Why the mod does not start the widget when the app starts:
+
+- A mod starts only when the app shows it: in a block of the layout, or as an overlay.
+- The layouts that come with the app are read-only, and the app replaces them at each start. The app does not put a personal mod into them.
+- So an automatic start needs a personal copy of a layout (`layout.clone`) with a block for the mod. A copy gets no updates of the app. Bellwether does not do this.
+
+What a person checked on Linux (Herdr app 0.1.16, layout `main`):
 
 - `herdr-app check` passes for `mod/`.
-- A mod starts only when the app shows it. The documentation of the app says that the app then puts a new mod into the window. `mod.json` asks for a block at the bottom, 1 pixel high. The mod draws nothing in it.
-- A person has not yet installed the mod. These things are not checked: how the block looks, if the app accepts a linked mod folder, and if the app starts the mod again at each start.
+- The app accepts a linked mod folder.
+- With no widget, `mod.open` starts one and shows the notification "Bellwether started". No overlay stays open.
+- With a widget that runs, `mod.open` stops it and shows "Bellwether stopped". The socket file is gone after that.
+- With a widget of the version before the socket, `mod.open` shows the error notification and the widget runs on.
 
-Remove the automatic start:
+Not checked: a real press of the key by an agent (a person pressed it for the start), macOS, and Windows (the command `--stop` and the pipe name have tests, but no Windows machine ran them).
+
+Remove it: delete the key line from `keys.json`, then:
 
     rm ~/.config/herdr-app/mods/bellwether
-
-If the empty block stays in the window after that, remove it from your layout in the app.
 

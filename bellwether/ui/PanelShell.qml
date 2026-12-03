@@ -334,9 +334,15 @@ Window {
         panelModel.rowRoom = Math.max(1, Math.min(panelModel.rowLimit, fit))
     }
 
+    // The name of the screen that the window is on before its first show, or "" when the shell does not know it:
+    // the start then puts the window on the screen of the panel with showOn(), as for a change of screen.
+    function firstSurfaceScreen() {
+        return Screen.name
+    }
+
     // The place at the start, when the size of the panel is known.
     function start() {
-        surfaceScreen = Screen.name
+        surfaceScreen = firstSurfaceScreen()
         // The saved screen. A file with no screen name, or a screen that is not there: the screen of the window.
         var saved = backend.savedScreen === "" ? null : screenNamed(backend.savedScreen)
         screenName = saved ? saved.name : Screen.name
