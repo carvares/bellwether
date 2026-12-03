@@ -287,7 +287,7 @@ Run each command in the repository folder. The start script starts Bellwether in
 
 ### Start it from the Herdr app with a key (optional, Linux and macOS)
 
-The folder `mod/` is a small Herdr mod. A key in the Herdr app opens the mod, and the mod runs `scripts/start.sh`. A notification in the app tells you the result.
+The folder `mod/` is a small Herdr mod. A key in the Herdr app opens the mod, and the mod runs `scripts/toggle.sh`: the key starts the panel, and the same key stops a panel that runs. A notification in the app tells you the result ("Bellwether started" or "Bellwether stopped").
 
 1. Install the mod. Run this in the repository folder:
 
@@ -299,12 +299,12 @@ The folder `mod/` is a small Herdr mod. A key in the Herdr app opens the mod, an
         "alt-shift-b": "mod.open:bellwether"
 
 - The link must stay a link: the mod finds the repository through it. Do not move the repository after this.
-- The mod runs a program on your machine (`start.sh`). It does not use the network.
-- A second press does not open a second panel.
+- The mod runs a program on your machine (`toggle.sh`). It does not use the network.
+- A panel of an older version does not answer the key: the notification says so. Stop it one time with **Quit** of its tray icon.
 - Remove it: delete the key line, then `rm ~/.config/herdr-app/mods/bellwether`.
 - The mod does not start the panel when the app starts. The reason is in the [reference](docs/reference.md#start-from-the-herdr-app-the-details).
 - **macOS:** the same steps, but this is not tested on a Mac.
-- **Windows:** this is not there yet. The mod runs `start.sh`, and Windows needs `start.cmd`. Start Bellwether by hand.
+- **Windows:** this is not there yet. The mod runs `toggle.sh`, and Windows has only `start.cmd`. Start Bellwether by hand.
 
 ## Nothing shows?
 

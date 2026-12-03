@@ -19,7 +19,7 @@ from PySide6.QtQml import QQmlComponent
 
 from ..layouts import UI_PATH
 from .host import MAX_PROCESSES, ProcessHost  # noqa: F401  (MAX_PROCESSES: the limit of family(), for the tests)
-from .posix import lock, readable  # noqa: F401  (the single-instance lock: fcntl.flock; select on pipes)
+from .posix import lock, readable, socket_name  # noqa: F401  (the lock: fcntl.flock; select on pipes; the socket file)
 
 
 # ----- the folders: the XDG base folders with the standard defaults -----

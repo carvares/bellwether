@@ -378,9 +378,16 @@ Then run `uv sync`.
 ## Start from the Herdr app: the details
 
 The folder `mod/` is a small Herdr app mod. The app command `mod.open` opens it as an overlay.
-The mod runs `scripts/start.sh`, tells the result in a notification of the app, and closes its overlay. It draws nothing.
-Repeated starts do no harm: only one widget runs at a time.
-The mod runs a program on your machine (`start.sh`). It does not use the network.
+The mod runs `scripts/toggle.sh`, tells the result in a notification of the app, and closes its overlay. It draws nothing.
+The mod runs a program on your machine (`toggle.sh`). It does not use the network.
+
+What `toggle.sh` does:
+
+- It runs `python -m bellwether --stop`. The widget that runs listens on a local socket of the user (Linux: `$XDG_RUNTIME_DIR/bellwether.sock`; macOS: in the Caches folder; Windows: a named pipe). The command sends "quit", and the widget quits as with **Quit** of its tray menu. The command waits for the end of the widget.
+- Exit code 0: a widget was stopped. The script writes `stopped`.
+- Exit code 3: no widget runs. The script runs `start.sh` and writes `started`.
+- Exit code 4: a widget runs (it has the lock) and does not answer, for example a widget of a version before the socket. The script starts nothing and ends with exit code 1. Stop that widget with **Quit** of its tray icon.
+- Two fast presses of the key count as one: the second press closes the overlay of the first.
 
 Install it. Run this in the repository folder:
 
@@ -406,10 +413,11 @@ What a person checked on Linux (Herdr app 0.1.16, layout `main`):
 
 - `herdr-app check` passes for `mod/`.
 - The app accepts a linked mod folder.
-- `mod.open` starts the widget and shows the notification "Bellwether started". No overlay stays open.
-- With a widget that runs, `mod.open` adds no second widget.
+- With no widget, `mod.open` starts one and shows the notification "Bellwether started". No overlay stays open.
+- With a widget that runs, `mod.open` stops it and shows "Bellwether stopped". The socket file is gone after that.
+- With a widget of the version before the socket, `mod.open` shows the error notification and the widget runs on.
 
-Not checked: the notification for a start that fails.
+Not checked: a real press of the key by an agent (a person pressed it for the start), macOS, and Windows (the command `--stop` and the pipe name have tests, but no Windows machine ran them).
 
 Remove it: delete the key line from `keys.json`, then:
 

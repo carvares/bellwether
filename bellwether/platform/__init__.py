@@ -31,6 +31,7 @@ state_home = _system.state_home
 cache_home = _system.cache_home
 runtime_dir = _system.runtime_dir
 lock = _system.lock
+socket_name = _system.socket_name
 COMMANDS = _system.COMMANDS
 raise_app = _system.raise_app
 start_app = _system.start_app

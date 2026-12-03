@@ -27,6 +27,7 @@ INTERFACE = {
     "cache_home": ("function", ()),
     "runtime_dir": ("function", ()),
     "lock": ("function", ("path",)),
+    "socket_name": ("function", ("folder", "program")),
     "COMMANDS": ("commands", None),
     "raise_app": ("function", ("run", "commands")),
     "start_app": ("function", ("run", "app", "commands")),

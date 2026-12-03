@@ -7,11 +7,11 @@ import sys
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-from PySide6.QtCore import QObject
+from PySide6.QtCore import QCoreApplication, QObject
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtWidgets import QApplication, QSystemTrayIcon
 
-from . import platform
+from . import control, platform
 from .answer import Answer
 from .backend import Backend
 from .client import HerdrClient
@@ -24,6 +24,9 @@ from .sessions import SessionWatch
 from .tray import Tray, window_icon
 
 LOG_PATH = state_home() / NAME / f"{NAME}.log"
+# The exit codes of `--stop` when it stopped no widget (scripts/toggle.sh reads them).
+NO_WIDGET = 3  # no widget runs: the toggle starts one
+NO_ANSWER = 4  # a widget runs and does not answer on the control socket: a start would add nothing
 
 
 class LogFile(RotatingFileHandler):
@@ -61,6 +64,22 @@ def take_single_instance_lock():
             return None
         handles.append(handle)
     return handles
+
+
+def stop_running_widget() -> int:
+    """`python -m bellwether --stop`: tell the widget that runs to quit. 0: it quit. NO_WIDGET: none runs.
+    NO_ANSWER: one runs (it has the lock) and did not answer, for example a widget of a version with no socket."""
+    made = QCoreApplication.instance() or QCoreApplication(sys.argv[:1])  # noqa: F841  (the socket needs one)
+    if control.stop():
+        return 0
+    lock = take_single_instance_lock()
+    if lock is None:
+        print("bellwether: a widget runs but does not answer. Stop it with Quit of its tray icon, then start it "
+              "again.", file=sys.stderr)
+        return NO_ANSWER
+    for handle in lock:
+        handle.close()
+    return NO_WIDGET
 
 
 def follow_refresh_rate(window) -> None:
@@ -141,6 +160,8 @@ def main() -> int:
     if sys.argv[1:] == ["--self-test"]:  # made-up agents and the facts of the windows as JSON: see selftest.py
         from .selftest import run  # noqa: PLC0415
         return run(start_panel)
+    if sys.argv[1:] == ["--stop"]:  # tell the widget that runs to quit: see stop_running_widget
+        return stop_running_widget()
     # The lock comes first: a widget that runs (of the old name too) still uses its folders.
     lock = take_single_instance_lock()
     if lock is None:
@@ -188,6 +209,8 @@ def main() -> int:
     else:
         logging.getLogger("bellwether").warning("no system tray, the widget has no tray icon")
 
+    listener = control.Control(app.quit)  # `--stop` of a second process (scripts/toggle.sh) quits this widget
+    app.aboutToQuit.connect(listener.close)
     backend.start()
     app.aboutToQuit.connect(backend.stop)
     logging.getLogger("bellwether").info("started")
@@ -195,6 +218,7 @@ def main() -> int:
     # The tray first: its options entry holds the engine. Then the QML engine (and its windows), before the
     # backend: the bindings of the engine read the backend until they are gone.
     del tray
+    del listener
     del answer
     del engine
     del backend
