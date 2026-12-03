@@ -285,18 +285,25 @@ Install Python 3.12 or later (the CI machine tested 3.14) and `uv`. Then, in a C
 
 Run each command in the repository folder. The start script starts Bellwether in the background and returns at once. A second start does not open a second panel. The panel stays on the screen until you log out or stop it. It also stays after you close the Herdr app.
 
-### Start it with the Herdr app (optional, Linux and macOS)
+### Start it from the Herdr app with a key (optional, Linux and macOS)
 
-The folder `mod/` is a small Herdr mod that runs `scripts/start.sh` when the app starts. Install it from the repository folder:
+The folder `mod/` is a small Herdr mod. A key in the Herdr app opens the mod, and the mod runs `scripts/start.sh`. A notification in the app tells you the result.
 
-    ln -s "$PWD/mod" ~/.config/herdr-app/mods/bellwether
-    herdr-app check ~/.config/herdr-app/mods/bellwether
+1. Install the mod. Run this in the repository folder:
+
+        ln -s "$PWD/mod" ~/.config/herdr-app/mods/bellwether
+        herdr-app check ~/.config/herdr-app/mods/bellwether
+
+2. Add the key to the section `"global"` of `~/.config/herdr-app/keys.json`. Any free key is good:
+
+        "alt-shift-b": "mod.open:bellwether"
 
 - The link must stay a link: the mod finds the repository through it. Do not move the repository after this.
 - The mod runs a program on your machine (`start.sh`). It does not use the network.
-- Remove it with `rm ~/.config/herdr-app/mods/bellwether`.
-- A person has not yet installed the mod. What is known and not known is in the [reference](docs/reference.md#start-with-the-herdr-app-the-details).
-- **macOS:** the same commands, but this is not tested on a Mac.
+- A second press does not open a second panel.
+- Remove it: delete the key line, then `rm ~/.config/herdr-app/mods/bellwether`.
+- The mod does not start the panel when the app starts. The reason is in the [reference](docs/reference.md#start-from-the-herdr-app-the-details).
+- **macOS:** the same steps, but this is not tested on a Mac.
 - **Windows:** this is not there yet. The mod runs `start.sh`, and Windows needs `start.cmd`. Start Bellwether by hand.
 
 ## Nothing shows?
@@ -314,7 +321,7 @@ First find the log folder of your system:
 | `start.sh` or `start.cmd` ends with exit code 1 | `.venv/bin/python` (Windows: `.venv\Scripts\pythonw.exe`) does not exist. Run `uv sync` in the repository folder. |
 | Linux, KDE: the panel is a normal window after a system upgrade | The system Qt has a new minor version, and the log says `shell: plain`. See [the Qt version rule](docs/reference.md#the-qt-version-rule). |
 | macOS: Bellwether has a Dock icon | pyobjc did not load, and the log says so. Run `uv sync`. |
-| The mod does not start the panel | Run `herdr-app status` and read its `errors`. |
+| The key does not start the panel | Run `herdr-app status` and read its `errors`. Read the notification of the app: it tells why the start failed. |
 
 ## Privacy and safety
 
@@ -375,7 +382,7 @@ The full list of Linux limits, and of what a person has not yet checked there, i
 - Codex can show a model: on the CI machine, psutil found a file that a process holds open with a lock, as Codex does on Linux. This is not checked with a real Codex.
 - Windows gives the keyboard to the options window or the answer window only after your input in Bellwether, for example a click in the tray menu or on the panel. Else the window shows and its taskbar button flashes.
 - When Windows does not bring the Herdr window to the front, a jump to an agent shows "could not raise the window".
-- The Herdr mod does not start the panel yet (see [Start it with the Herdr app](#start-it-with-the-herdr-app-optional-linux-and-macos)).
+- The Herdr mod does not start the panel yet (see [Start it from the Herdr app with a key](#start-it-from-the-herdr-app-with-a-key-optional-linux-and-macos)).
 
 ### Not verified by a person
 

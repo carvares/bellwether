@@ -1,1 +1,1 @@
-{ "place": "bottom", "size": 1, "title": "Bellwether start" }
+{ "place": "none", "title": "Bellwether start", "overlay": { "kind": "popup", "width": 1, "height": 1, "frame": "none" } }
